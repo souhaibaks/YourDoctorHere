@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1 class="page-title mb-1">My Appointments</h1>
+      <p class="text-muted mb-0">Manage your booking history</p>
+    </div>
+    <a href="{% url 'doctor_list' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Book New
+    </a>
+  </div>
+
+  <!-- Status Filter Tabs -->
+  <ul class="nav nav-pills mb-4 status-tabs">
+    <li class="nav-item">
+      <a class="nav-link {% if not status_filter %}active{% endif %}" href="{% url 'patient_history' %}">All</a>
+    </li>
+    {% for value, label in status_choices %}
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == value %}active{% endif %}"
+         href="{% url 'patient_history' %}?status={{ value }}">{{ label }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if not status_filter %}
+
+    <!-- Upcoming -->
+    <h4 class="section-heading mb-3"><i class="bi bi-calendar-event me-2 text-primary"></i>Upcoming</h4>
+    {% if upcoming %}
+      <div class="row g-3 mb-5">
+        {% for appt in upcoming %}
+          <div class="col-md-6 col-xl-4">
+            <div class="appt-card card h-100 status-{{ appt.status }}">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                  <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ appt.appointment_date|date:"M d, Y" }}</span>
+                </div>
+                <h6 class="fw-bold mb-1">{{ appt.doctor.get_full_name }}</h6>
+                <p class="text-primary small mb-2">{{ appt.doctor.specialty }}</p>
+                <div class="d-flex align-items-center gap-2 mb-3 small text-muted">
+                  <i class="bi bi-clock"></i>
+                  {{ appt.start_time|time:"H:i" }} – {{ appt.end_time|time:"H:i" }}
+                  <span class="ms-auto fw-medium text-dark">${{ appt.fee }}</span>
+                </div>
+                {% if appt.reason %}
+                  <p class="small text-muted mb-3"><i class="bi bi-chat-text me-1"></i>{{ appt.reason|truncatewords:10 }}</p>
+                {% endif %}
+                <div class="d-flex gap-2">
+                  <a href="{% url 'patient_appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                    <i class="bi bi-eye me-1"></i>View
+                  </a>
+                  {% if appt.can_be_cancelled %}
+                    <a href="{% url 'cancel_appointment' appt.pk %}" class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Cancel this appointment?')">
+                      <i class="bi bi-x-circle"></i>
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state mb-5">
+        <i class="bi bi-calendar-x"></i>
+        <p>No upcoming appointments.</p>
+        <a href="{% url 'doctor_list' %}" class="btn btn-sm btn-primary mt-2">Find a Doctor</a>
+      </div>
+    {% endif %}
+
+    <!-- Past -->
+    <h4 class="section-heading mb-3"><i class="bi bi-clock-history me-2 text-secondary"></i>Past</h4>
+    {% if past %}
+      <div class="row g-3">
+        {% for appt in past %}
+          <div class="col-md-6 col-xl-4">
+            <div class="appt-card card h-100 status-{{ appt.status }}">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                  <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ appt.appointment_date|date:"M d, Y" }}</span>
+                </div>
+                <h6 class="fw-bold mb-1">{{ appt.doctor.get_full_name }}</h6>
+                <p class="text-primary small mb-2">{{ appt.doctor.specialty }}</p>
+                <div class="d-flex align-items-center gap-2 mb-3 small text-muted">
+                  <i class="bi bi-clock"></i>
+                  {{ appt.start_time|time:"H:i" }} – {{ appt.end_time|time:"H:i" }}
+                  <span class="ms-auto fw-medium text-dark">${{ appt.fee }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{% url 'patient_appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                    <i class="bi bi-eye me-1"></i>View
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <p>No past appointments.</p>
+      </div>
+    {% endif %}
+
+  {% else %}
+    <!-- Filtered view -->
+    <div class="row g-3">
+      {% for appt in upcoming %}
+        <div class="col-md-6 col-xl-4">
+          <div class="appt-card card h-100 status-{{ appt.status }}">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                <span class="text-muted small">{{ appt.appointment_date|date:"M d, Y" }}</span>
+              </div>
+              <h6 class="fw-bold mb-1">{{ appt.doctor.get_full_name }}</h6>
+              <p class="text-primary small mb-2">{{ appt.doctor.specialty }}</p>
+              <div class="d-flex gap-2 mt-2">
+                <a href="{% url 'patient_appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                  <i class="bi bi-eye me-1"></i>View
+                </a>
+                {% if appt.can_be_cancelled %}
+                  <a href="{% url 'cancel_appointment' appt.pk %}" class="btn btn-sm btn-outline-danger"
+                     onclick="return confirm('Cancel?')"><i class="bi bi-x-circle"></i></a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+      {% for appt in past %}
+        <div class="col-md-6 col-xl-4">
+          <div class="appt-card card h-100 status-{{ appt.status }}">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                <span class="text-muted small">{{ appt.appointment_date|date:"M d, Y" }}</span>
+              </div>
+              <h6 class="fw-bold mb-1">{{ appt.doctor.get_full_name }}</h6>
+              <p class="text-primary small mb-2">{{ appt.doctor.specialty }}</p>
+              <div class="d-flex gap-2 mt-2">
+                <a href="{% url 'patient_appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                  <i class="bi bi-eye me-1"></i>View
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+      {% if not upcoming and not past %}
+        <div class="col-12">
+          <div class="empty-state"><i class="bi bi-calendar-x"></i><p>No appointments found with this status.</p></div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

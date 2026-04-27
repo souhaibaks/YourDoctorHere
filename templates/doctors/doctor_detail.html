@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ doctor.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row gy-4">
+
+    <!-- ── Left: Doctor Profile Card ──────────────────────────────────────── -->
+    <div class="col-lg-4">
+      <div class="card profile-card shadow-sm">
+        <div class="profile-card-header text-center p-4">
+          <div class="doctor-avatar-lg mx-auto mb-3">
+            {% if doctor.profile_picture %}
+              <img src="{{ doctor.profile_picture.url }}" alt="{{ doctor.get_full_name }}" />
+            {% else %}
+              <span>{{ doctor.user.first_name|first|upper }}{{ doctor.user.last_name|first|upper }}</span>
+            {% endif %}
+          </div>
+          <h3 class="mb-1">{{ doctor.get_full_name }}</h3>
+          <p class="text-primary fw-medium mb-2">
+            <i class="bi bi-mortarboard-fill me-1"></i>{{ doctor.specialty }}
+          </p>
+          {% if doctor.is_verified %}
+            <span class="badge bg-success-subtle text-success">
+              <i class="bi bi-patch-check-fill me-1"></i>Verified Doctor
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="card-body px-4 pb-4">
+          <!-- Quick Stats -->
+          <div class="row text-center g-2 mb-4">
+            <div class="col-4">
+              <div class="stat-box">
+                <div class="stat-num">{{ doctor.rating }}</div>
+                <div class="stat-lbl"><i class="bi bi-star-fill text-warning"></i> Rating</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="stat-box">
+                <div class="stat-num">{{ doctor.years_experience }}</div>
+                <div class="stat-lbl">Yrs Exp.</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="stat-box">
+                <div class="stat-num">${{ doctor.consultation_fee }}</div>
+                <div class="stat-lbl">Fee</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info list -->
+          <ul class="list-unstyled info-list mb-4">
+            {% if doctor.city %}
+              <li><i class="bi bi-geo-alt-fill text-danger"></i> {{ doctor.city }}</li>
+            {% endif %}
+            {% if doctor.address %}
+              <li><i class="bi bi-building text-primary"></i> {{ doctor.address|truncatewords:8 }}</li>
+            {% endif %}
+            <li>
+              <i class="bi bi-circle-fill {% if doctor.is_accepting_patients %}text-success{% else %}text-danger{% endif %}"></i>
+              {% if doctor.is_accepting_patients %}Accepting Patients{% else %}Not Accepting Patients{% endif %}
+            </li>
+            <li><i class="bi bi-card-text text-secondary"></i> License: {{ doctor.license_number }}</li>
+          </ul>
+
+          <!-- CTA -->
+          {% if doctor.is_accepting_patients %}
+            {% if user.is_authenticated %}
+              <a href="{% url 'book_appointment' doctor.pk %}" class="btn btn-primary w-100 fw-semibold">
+                <i class="bi bi-calendar-plus me-2"></i>Book Appointment
+              </a>
+            {% else %}
+              <a href="{% url 'login' %}?next={% url 'book_appointment' doctor.pk %}" class="btn btn-primary w-100 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login to Book
+              </a>
+            {% endif %}
+          {% else %}
+            <button class="btn btn-secondary w-100" disabled>
+              <i class="bi bi-x-circle me-2"></i>Not Available
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right: Details + Slots ─────────────────────────────────────────── -->
+    <div class="col-lg-8">
+
+      <!-- Bio -->
+      {% if doctor.bio %}
+      <div class="card detail-card mb-4">
+        <div class="card-body p-4">
+          <h5 class="detail-card-title"><i class="bi bi-person-lines-fill me-2 text-primary"></i>About</h5>
+          <p class="text-muted mb-0">{{ doctor.bio }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Weekly Availability -->
+      <div class="card detail-card">
+        <div class="card-body p-4">
+          <h5 class="detail-card-title mb-4">
+            <i class="bi bi-calendar-week me-2 text-primary"></i>Weekly Availability
+          </h5>
+
+          {% if slots %}
+            {% regroup slots by get_day_of_week_display as days %}
+            {% for day in days %}
+              <div class="availability-day mb-3">
+                <div class="day-label">{{ day.grouper }}</div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  {% for slot in day.list %}
+                    <span class="time-slot-badge">
+                      <i class="bi bi-clock me-1"></i>
+                      {{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}
+                    </span>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-calendar-x display-4 opacity-50"></i>
+              <p class="mt-2 mb-0">No availability slots set yet.</p>
+            </div>
+          {% endif %}
+
+          {% if doctor.is_accepting_patients and slots %}
+            <div class="text-end mt-3">
+              {% if user.is_authenticated %}
+                <a href="{% url 'book_appointment' doctor.pk %}" class="btn btn-primary">
+                  <i class="bi bi-calendar-plus me-1"></i>Book an Appointment
+                </a>
+              {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Login to Book
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div><!-- /col-lg-8 -->
+  </div><!-- /row -->
+</div>
+{% endblock %}

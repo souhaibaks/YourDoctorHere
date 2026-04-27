@@ -1,0 +1,65 @@
+<!-- Reusable appointment card partial -->
+<!-- Usage: {% include "appointments/_appointment_card.html" with appt=appt patient_view=True %} -->
+
+<div class="col-md-6 col-xl-4">
+  <div class="appt-card card h-100 status-{{ appt.status }}">
+    <div class="card-body p-4">
+
+      <!-- Status badge + date -->
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="badge bg-{{ appt.status_badge_class }}">
+          {{ appt.get_status_display }}
+        </span>
+        <span class="text-muted small">
+          <i class="bi bi-calendar3 me-1"></i>{{ appt.appointment_date|date:"M d, Y" }}
+        </span>
+      </div>
+
+      <!-- Doctor / Patient info -->
+      {% if patient_view %}
+        <h6 class="fw-bold mb-1">{{ appt.doctor.get_full_name }}</h6>
+        <p class="text-primary small mb-2">{{ appt.doctor.specialty }}</p>
+      {% else %}
+        <h6 class="fw-bold mb-1">{{ appt.patient.get_full_name }}</h6>
+        <p class="text-muted small mb-2">Patient</p>
+      {% endif %}
+
+      <!-- Time -->
+      <div class="d-flex align-items-center gap-2 mb-3 small text-muted">
+        <i class="bi bi-clock"></i>
+        {{ appt.start_time|time:"H:i" }} – {{ appt.end_time|time:"H:i" }}
+        <span class="ms-auto fw-medium text-dark">${{ appt.fee }}</span>
+      </div>
+
+      <!-- Reason snippet -->
+      {% if appt.reason %}
+        <p class="small text-muted mb-3">
+          <i class="bi bi-chat-text me-1"></i>{{ appt.reason|truncatewords:10 }}
+        </p>
+      {% endif %}
+
+      <!-- Actions -->
+      <div class="d-flex gap-2 mt-auto">
+        {% if patient_view %}
+          <a href="{% url 'patient_appointment_detail' appt.pk %}"
+             class="btn btn-sm btn-outline-primary flex-grow-1">
+            <i class="bi bi-eye me-1"></i>View
+          </a>
+          {% if appt.can_be_cancelled %}
+            <a href="{% url 'cancel_appointment' appt.pk %}"
+               class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Cancel this appointment?')">
+              <i class="bi bi-x-circle"></i>
+            </a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'appointment_detail' appt.pk %}"
+             class="btn btn-sm btn-outline-primary flex-grow-1">
+            <i class="bi bi-pencil-square me-1"></i>Manage
+          </a>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="YourDoctorHere – Book appointments with top doctors online. Fast, easy, secure telemedicine platform." />
+  <title>{% block title %}YourDoctorHere{% endblock %} | YourDoctorHere</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAVBAR ═══════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNavbar">
+  <div class="container">
+
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+      <span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="brand-text">YourDoctorHere</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'doctor_list' %}">
+            <i class="bi bi-search me-1"></i>Find a Doctor
+          </a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        {% if user.is_authenticated %}
+          <!-- Dashboard link by role -->
+          <li class="nav-item">
+            {% if user.profile.is_doctor %}
+              <a class="nav-link" href="{% url 'doctor_dashboard' %}">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              </a>
+            {% else %}
+              <a class="nav-link" href="{% url 'patient_dashboard' %}">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              </a>
+            {% endif %}
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <span class="avatar-sm">
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+              </span>
+              {{ user.first_name }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+              <li><span class="dropdown-item-text text-muted small px-3">{{ user.email }}</span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'profile_edit' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+              {% if user.profile.is_doctor %}
+                <li><a class="dropdown-item" href="{% url 'doctor_setup' %}"><i class="bi bi-stethoscope me-2"></i>Doctor Profile</a></li>
+                <li><a class="dropdown-item" href="{% url 'manage_slots' %}"><i class="bi bi-calendar3 me-2"></i>Manage Slots</a></li>
+              {% else %}
+                <li><a class="dropdown-item" href="{% url 'patient_history' %}"><i class="bi bi-clock-history me-2"></i>My Appointments</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary btn-sm px-3" href="{% url 'register' %}">
+              <i class="bi bi-person-plus me-1"></i>Sign Up
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ MESSAGES ═════════════════════════════════════ -->
+{% if messages %}
+<div class="messages-wrapper container mt-3">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+      {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+      {% elif message.tags == 'danger' %}<i class="bi bi-exclamation-triangle-fill"></i>
+      {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill"></i>
+      {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+      {{ message }}
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ═══════════════════════════ MAIN CONTENT ══════════════════════════════════ -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════════════════ -->
+<footer class="site-footer mt-auto">
+  <div class="container">
+    <div class="row gy-4">
+      <div class="col-lg-4">
+        <a class="d-flex align-items-center gap-2 mb-3 text-decoration-none" href="{% url 'home' %}">
+          <span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+          <span class="brand-text text-white">YourDoctorHere</span>
+        </a>
+        <p class="text-muted small">
+          A modern telemedicine platform connecting patients with qualified doctors.
+          Book appointments, manage your health — all in one place.
+        </p>
+      </div>
+      <div class="col-lg-2 offset-lg-2">
+        <h6 class="footer-heading">Platform</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'doctor_list' %}">Find Doctors</a></li>
+          <li><a href="{% url 'register' %}">Sign Up</a></li>
+          <li><a href="{% url 'login' %}">Login</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2">
+        <h6 class="footer-heading">For Doctors</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'register' %}">Join as Doctor</a></li>
+          <li><a href="{% url 'doctor_setup' %}">Setup Profile</a></li>
+          <li><a href="{% url 'manage_slots' %}">Manage Slots</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2">
+        <h6 class="footer-heading">Support</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="footer-divider" />
+    <div class="d-flex flex-wrap justify-content-between align-items-center py-2">
+      <p class="text-muted small mb-0">
+        &copy; 2024 YourDoctorHere. All rights reserved.
+      </p>
+      <p class="text-muted small mb-0">
+        Built with <i class="bi bi-heart-fill text-danger"></i> using Django &amp; Bootstrap
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

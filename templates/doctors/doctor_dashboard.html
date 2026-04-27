@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Welcome header -->
+  <div class="dashboard-header mb-5">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div>
+        <h1 class="page-title mb-1">Good day, {{ doctor.get_full_name }} 👋</h1>
+        <p class="text-muted mb-0">{{ doctor.specialty }} &bull; {{ today|date:"l, F j, Y" }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'doctor_setup' %}" class="btn btn-outline-primary">
+          <i class="bi bi-pencil me-1"></i>Edit Profile
+        </a>
+        <a href="{% url 'manage_slots' %}" class="btn btn-primary">
+          <i class="bi bi-calendar-plus me-1"></i>Manage Slots
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center p-4">
+        <div class="stat-card-icon text-primary"><i class="bi bi-calendar-day"></i></div>
+        <div class="stat-card-num">{{ today_appts.count }}</div>
+        <div class="stat-card-lbl">Today</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center p-4">
+        <div class="stat-card-icon text-warning"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-card-num">{{ pending_appts.count }}</div>
+        <div class="stat-card-lbl">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center p-4">
+        <div class="stat-card-icon text-success"><i class="bi bi-check-circle"></i></div>
+        <div class="stat-card-num">{{ upcoming_appts.count }}</div>
+        <div class="stat-card-lbl">Confirmed</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center p-4">
+        <div class="stat-card-icon text-info"><i class="bi bi-star"></i></div>
+        <div class="stat-card-num">{{ doctor.rating }}</div>
+        <div class="stat-card-lbl">Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Today's Appointments ──────────────────────────────────────── -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-calendar-day me-2 text-primary"></i>Today's Appointments
+          </h5>
+          <span class="badge bg-primary-subtle text-primary">{{ today_appts.count }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if today_appts %}
+            <div class="list-group list-group-flush">
+              {% for appt in today_appts %}
+                <a href="{% url 'appointment_detail' appt.pk %}"
+                   class="list-group-item list-group-item-action appt-list-item px-4 py-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="patient-initials">
+                      {{ appt.patient.first_name|first|upper }}{{ appt.patient.last_name|first|upper }}
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="fw-medium">{{ appt.patient.get_full_name }}</div>
+                      <div class="small text-muted">
+                        <i class="bi bi-clock me-1"></i>{{ appt.start_time|time:"H:i" }}
+                        {% if appt.reason %}
+                          &bull; {{ appt.reason|truncatewords:8 }}
+                        {% endif %}
+                      </div>
+                    </div>
+                    <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state py-4">
+              <i class="bi bi-calendar-check opacity-50" style="font-size:2.5rem;"></i>
+              <p class="mt-2 mb-0 text-muted">No appointments scheduled for today.</p>
+            </div>
+          {% endif %}
+        </div>
+        <div class="card-footer text-end py-2">
+          <a href="{% url 'doctor_appointments' %}" class="btn btn-sm btn-link">
+            View all appointments <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Pending Requests ──────────────────────────────────────────── -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-hourglass-split me-2 text-warning"></i>Pending Requests
+          </h5>
+          {% if pending_appts %}
+            <span class="badge bg-warning text-dark">{{ pending_appts.count }}</span>
+          {% endif %}
+        </div>
+        <div class="card-body p-0">
+          {% if pending_appts %}
+            <div class="list-group list-group-flush">
+              {% for appt in pending_appts|slice:":5" %}
+                <a href="{% url 'appointment_detail' appt.pk %}"
+                   class="list-group-item list-group-item-action appt-list-item px-4 py-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="patient-initials warning">
+                      {{ appt.patient.first_name|first|upper }}{{ appt.patient.last_name|first|upper }}
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="fw-medium">{{ appt.patient.get_full_name }}</div>
+                      <div class="small text-muted">
+                        {{ appt.appointment_date|date:"M d" }}
+                        <i class="bi bi-clock ms-1 me-1"></i>{{ appt.start_time|time:"H:i" }}
+                      </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state py-4">
+              <i class="bi bi-inbox opacity-50" style="font-size:2.5rem;"></i>
+              <p class="mt-2 mb-0 text-muted">No pending requests.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div class="card shadow-sm mt-4">
+        <div class="card-body p-3">
+          <h6 class="fw-bold mb-3 text-muted small text-uppercase">Quick Actions</h6>
+          <div class="d-grid gap-2">
+            <a href="{% url 'doctor_appointments' %}" class="btn btn-outline-secondary btn-sm text-start">
+              <i class="bi bi-list-check me-2"></i>All Appointments
+            </a>
+            <a href="{% url 'manage_slots' %}" class="btn btn-outline-secondary btn-sm text-start">
+              <i class="bi bi-calendar3 me-2"></i>Manage Availability
+            </a>
+            <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline-secondary btn-sm text-start">
+              <i class="bi bi-eye me-2"></i>View Public Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row -->
+</div>
+{% endblock %}

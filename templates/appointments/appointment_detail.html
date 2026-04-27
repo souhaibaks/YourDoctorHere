@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Appointment Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <!-- Back link -->
+      <a href="{% url 'doctor_appointments' %}" class="btn btn-sm btn-outline-secondary mb-4">
+        <i class="bi bi-arrow-left me-1"></i>Back to Appointments
+      </a>
+
+      <!-- Header card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-3">
+                <div class="patient-initials lg">
+                  {{ appt.patient.first_name|first|upper }}{{ appt.patient.last_name|first|upper }}
+                </div>
+                <div>
+                  <h4 class="mb-1 fw-bold">{{ appt.patient.get_full_name }}</h4>
+                  <p class="text-muted mb-0 small">{{ appt.patient.email }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+              <span class="badge bg-{{ appt.status_badge_class }} fs-6 px-3 py-2">
+                {{ appt.get_status_display }}
+              </span>
+              <div class="mt-2 small text-muted">
+                Appointment #{{ appt.pk }} &bull; Created {{ appt.created_at|date:"M d, Y" }}
+              </div>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="row g-3">
+            <div class="col-sm-3 col-6">
+              <div class="detail-info-box">
+                <div class="dib-label">Date</div>
+                <div class="dib-val">{{ appt.appointment_date|date:"M d, Y" }}</div>
+              </div>
+            </div>
+            <div class="col-sm-3 col-6">
+              <div class="detail-info-box">
+                <div class="dib-label">Time</div>
+                <div class="dib-val">{{ appt.start_time|time:"H:i" }} – {{ appt.end_time|time:"H:i" }}</div>
+              </div>
+            </div>
+            <div class="col-sm-3 col-6">
+              <div class="detail-info-box">
+                <div class="dib-label">Fee</div>
+                <div class="dib-val">${{ appt.fee }}</div>
+              </div>
+            </div>
+            <div class="col-sm-3 col-6">
+              <div class="detail-info-box">
+                <div class="dib-label">Specialty</div>
+                <div class="dib-val">{{ appt.doctor.specialty }}</div>
+              </div>
+            </div>
+          </div>
+
+          {% if appt.reason %}
+            <div class="mt-3 p-3 bg-light rounded">
+              <div class="small fw-medium text-muted mb-1">Patient's Reason</div>
+              <p class="mb-0">{{ appt.reason }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- ── Update Status ──────────────────────────────────────── -->
+        <div class="col-md-5">
+          <div class="card shadow-sm">
+            <div class="card-header py-3">
+              <h5 class="mb-0 fw-bold">
+                <i class="bi bi-arrow-repeat me-2 text-primary"></i>Update Status
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_status" />
+                {% for field in status_form %}
+                  <div class="mb-3">
+                    <label class="form-label fw-medium">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                      <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="bi bi-check2 me-1"></i>Update
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Add Medical Note ──────────────────────────────────── -->
+        <div class="col-md-7">
+          <div class="card shadow-sm">
+            <div class="card-header py-3">
+              <h5 class="mb-0 fw-bold">
+                <i class="bi bi-clipboard2-pulse me-2 text-success"></i>Add Medical Note
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_note" />
+                {% for field in note_form %}
+                  <div class="mb-3">
+                    <label class="form-label fw-medium">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                      <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100">
+                  <i class="bi bi-save me-1"></i>Save Medical Note
+                </button>
+                <p class="text-muted small mt-2 mb-0">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Saving a note will auto-complete the appointment.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /row -->
+
+      <!-- ── Existing Medical Notes ──────────────────────────────── -->
+      {% if notes %}
+      <div class="card shadow-sm mt-4">
+        <div class="card-header py-3">
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-file-medical me-2 text-info"></i>Medical Notes ({{ notes.count }})
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          {% for note in notes %}
+            <div class="note-card {% if not forloop.last %}mb-4{% endif %}">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="fw-medium">By {{ note.written_by.get_full_name }}</span>
+                <span class="text-muted small">{{ note.created_at|date:"M d, Y H:i" }}</span>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="note-section">
+                    <div class="note-label">Diagnosis</div>
+                    <p class="mb-0">{{ note.diagnosis }}</p>
+                  </div>
+                </div>
+                {% if note.prescription %}
+                <div class="col-md-6">
+                  <div class="note-section">
+                    <div class="note-label">Prescription</div>
+                    <p class="mb-0">{{ note.prescription }}</p>
+                  </div>
+                </div>
+                {% endif %}
+                {% if note.instructions %}
+                <div class="col-12">
+                  <div class="note-section">
+                    <div class="note-label">Instructions</div>
+                    <p class="mb-0">{{ note.instructions }}</p>
+                  </div>
+                </div>
+                {% endif %}
+                {% if note.follow_up %}
+                <div class="col-12">
+                  <div class="note-section">
+                    <div class="note-label">Follow-up Date</div>
+                    <p class="mb-0">{{ note.follow_up|date:"M d, Y" }}</p>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% if not forloop.last %}<hr />{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

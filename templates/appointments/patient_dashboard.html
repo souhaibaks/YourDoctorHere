@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1 class="page-title mb-1">Hello, {{ user.first_name }} 👋</h1>
+      <p class="text-muted mb-0">{{ today|date:"l, F j, Y" }}</p>
+    </div>
+    <a href="{% url 'doctor_list' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Book Appointment
+    </a>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Upcoming -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-calendar-event me-2 text-primary"></i>Upcoming Appointments
+          </h5>
+          <span class="badge bg-primary-subtle text-primary">{{ upcoming.count }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if upcoming %}
+            <div class="list-group list-group-flush">
+              {% for appt in upcoming %}
+                <a href="{% url 'patient_appointment_detail' appt.pk %}"
+                   class="list-group-item list-group-item-action appt-list-item px-4 py-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="doctor-avatar sm">
+                      <span>{{ appt.doctor.user.first_name|first|upper }}{{ appt.doctor.user.last_name|first|upper }}</span>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="fw-medium">{{ appt.doctor.get_full_name }}</div>
+                      <div class="small text-muted">
+                        {{ appt.doctor.specialty }}
+                        &bull; {{ appt.appointment_date|date:"M d" }}
+                        <i class="bi bi-clock ms-1 me-1"></i>{{ appt.start_time|time:"H:i" }}
+                      </div>
+                    </div>
+                    <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state py-4">
+              <i class="bi bi-calendar-check opacity-50" style="font-size:2.5rem;"></i>
+              <p class="mt-2 text-muted mb-0">No upcoming appointments.</p>
+            </div>
+          {% endif %}
+        </div>
+        <div class="card-footer text-end py-2">
+          <a href="{% url 'patient_history' %}" class="btn btn-sm btn-link">
+            View full history <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent + Quick links -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header py-3">
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-clock-history me-2 text-secondary"></i>Recent Visits
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          {% if recent %}
+            <div class="list-group list-group-flush">
+              {% for appt in recent %}
+                <div class="list-group-item appt-list-item px-4 py-3">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <div class="fw-medium small">{{ appt.doctor.get_full_name }}</div>
+                      <div class="text-muted" style="font-size:.75rem;">{{ appt.appointment_date|date:"M d, Y" }}</div>
+                    </div>
+                    <span class="badge bg-{{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state py-3">
+              <p class="text-muted mb-0 small">No past visits yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-3">
+          <h6 class="fw-bold mb-3 text-muted small text-uppercase">Quick Links</h6>
+          <div class="d-grid gap-2">
+            <a href="{% url 'doctor_list' %}" class="btn btn-outline-secondary btn-sm text-start">
+              <i class="bi bi-search me-2"></i>Find a Doctor
+            </a>
+            <a href="{% url 'patient_history' %}" class="btn btn-outline-secondary btn-sm text-start">
+              <i class="bi bi-clock-history me-2"></i>Appointment History
+            </a>
+            <a href="{% url 'profile_edit' %}" class="btn btn-outline-secondary btn-sm text-start">
+              <i class="bi bi-person-gear me-2"></i>Edit Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
