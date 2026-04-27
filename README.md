@@ -231,8 +231,8 @@ REQUESTED ──(confirm)──► CONFIRMED ──(add note)──► COMPLETED
 | Name | GitHub |
 |------|--------|
 | **Aksikas Mohamed Souhaib** | [@souhaibaks](https://github.com/souhaibaks) |
-| **Benali Amine** | — |
-| **Baouzil Yasser** | — |
+| **Benali Amine** | [@AmineBenali1](https://github.com/AmineBenali1) |
+| **Baouzil Yasser** | [@xxxxxxxx15339](https://github.com/xxxxxxxx15339) |
 
 > 🎓 **UM6P College of Computing** — Digital Culture / Partie 1 — 2025/2026
 
