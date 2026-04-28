@@ -238,8 +238,4 @@ REQUESTED ──(confirm)──► CONFIRMED ──(add note)──► COMPLETED
 
 ---
 
-<div align="center">
 
-Made with ❤️ using Django
-
-</div>
